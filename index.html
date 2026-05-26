@@ -1,0 +1,1085 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>对称互动实验室</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #18202f;
+      --muted: #667085;
+      --line: #d7dde8;
+      --panel: #ffffff;
+      --wash: #f5f7fb;
+      --blue: #2474e8;
+      --blue-soft: #dcebff;
+      --green: #0e9f6e;
+      --green-soft: #d8f6ec;
+      --amber: #b76e00;
+      --amber-soft: #fff0c7;
+      --rose: #d92d20;
+      --rose-soft: #ffe3df;
+      --violet: #7357d7;
+      --shadow: 0 16px 40px rgba(18, 31, 56, 0.12);
+      font-family: Inter, "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        linear-gradient(180deg, #f7f9fc 0%, #eef3f8 100%);
+      min-height: 100vh;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    header {
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(16px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .topbar {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.35rem, 1.8vw, 1.85rem);
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin: 4px 0 0;
+      font-size: 0.95rem;
+    }
+
+    .score {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .score strong {
+      color: var(--blue);
+      font-size: 1.2rem;
+    }
+
+    main {
+      max-width: 1220px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 22px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(320px, 0.8fr);
+      gap: 18px;
+    }
+
+    .workspace,
+    .side {
+      display: grid;
+      gap: 14px;
+      align-content: start;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .toolbar {
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .segmented {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 4px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--wash);
+    }
+
+    .segmented button,
+    .tool-button,
+    .answer-grid button {
+      border: 1px solid transparent;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--ink);
+      padding: 9px 12px;
+      cursor: pointer;
+      transition: 0.16s ease;
+    }
+
+    .segmented button[aria-pressed="true"] {
+      background: white;
+      border-color: var(--line);
+      color: var(--blue);
+      box-shadow: 0 3px 10px rgba(26, 52, 96, 0.08);
+    }
+
+    .tool-button {
+      border-color: var(--line);
+      background: white;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 40px;
+    }
+
+    .tool-button:hover,
+    .answer-grid button:hover,
+    .segmented button:hover {
+      transform: translateY(-1px);
+      border-color: #afbdd3;
+    }
+
+    .stage-wrap {
+      padding: 12px;
+    }
+
+    .stage {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      min-height: 390px;
+      display: block;
+      background:
+        linear-gradient(#e9eef6 1px, transparent 1px),
+        linear-gradient(90deg, #e9eef6 1px, transparent 1px),
+        #fbfcff;
+      background-size: 34px 34px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .controls {
+      padding: 14px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .control {
+      display: grid;
+      gap: 8px;
+    }
+
+    .control label {
+      color: var(--muted);
+      font-size: 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--blue);
+    }
+
+    .readout {
+      color: var(--blue);
+      font-weight: 700;
+    }
+
+    .concept {
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .concept h2,
+    .quiz h2,
+    .shape-card h2 {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+
+    .fact {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      background: #fbfcff;
+      display: grid;
+      gap: 6px;
+    }
+
+    .fact strong {
+      color: var(--blue);
+    }
+
+    .fact p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .quiz,
+    .shape-card {
+      padding: 16px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .question {
+      margin: 0;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+
+    .answer-grid {
+      display: grid;
+      gap: 8px;
+    }
+
+    .answer-grid button,
+    .quiz-option {
+      text-align: left;
+      border-color: var(--line);
+      background: white;
+      min-height: 46px;
+    }
+
+    .quiz-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .quiz-item {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      background: #fbfcff;
+      display: grid;
+      gap: 10px;
+    }
+
+    .quiz-item.correct {
+      border-color: #7cd7b8;
+      background: #f0fbf7;
+    }
+
+    .quiz-item.wrong {
+      border-color: #ffaaa3;
+      background: #fff6f5;
+    }
+
+    .quiz-options {
+      display: grid;
+      gap: 8px;
+    }
+
+    .quiz-option {
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 9px 10px;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: start;
+      gap: 8px;
+      cursor: pointer;
+      line-height: 1.35;
+    }
+
+    .quiz-option input {
+      margin-top: 3px;
+      accent-color: var(--blue);
+    }
+
+    .quiz-explain {
+      color: var(--muted);
+      line-height: 1.45;
+      display: none;
+    }
+
+    .quiz-item.correct .quiz-explain,
+    .quiz-item.wrong .quiz-explain {
+      display: block;
+    }
+
+    .answer-grid button.correct {
+      border-color: #7cd7b8;
+      background: var(--green-soft);
+    }
+
+    .answer-grid button.wrong {
+      border-color: #ffaaa3;
+      background: var(--rose-soft);
+    }
+
+    .feedback {
+      min-height: 54px;
+      border-radius: 8px;
+      padding: 12px;
+      background: var(--blue-soft);
+      color: #174a92;
+      line-height: 1.45;
+    }
+
+    .shape-picker {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .shape-picker button {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: white;
+      min-height: 78px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      transition: 0.16s ease;
+    }
+
+    .shape-picker button[aria-pressed="true"] {
+      border-color: var(--blue);
+      box-shadow: inset 0 0 0 2px var(--blue-soft);
+    }
+
+    .mini-svg {
+      width: 70px;
+      height: 48px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 9px;
+      background: white;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--blue);
+      display: inline-block;
+    }
+
+    .dot.ghost {
+      background: var(--amber);
+    }
+
+    .dot.axis {
+      border-radius: 2px;
+      background: var(--violet);
+    }
+
+    .definition {
+      padding: 14px;
+      border-top: 1px solid var(--line);
+      display: grid;
+      gap: 8px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .definition b {
+      color: var(--ink);
+    }
+
+    .status {
+      font-weight: 700;
+      color: var(--blue);
+    }
+
+    @media (max-width: 900px) {
+      .topbar,
+      main {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+
+      main {
+        grid-template-columns: 1fr;
+      }
+
+      .toolbar,
+      .controls {
+        grid-template-columns: 1fr;
+      }
+
+      .stage {
+        min-height: 330px;
+      }
+
+      .score {
+        align-self: start;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .shape-picker {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .stage {
+        min-height: 280px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="topbar">
+        <div>
+          <h1>对称互动实验室</h1>
+          <p class="subtitle">拖动中心点、切换变换、调节角度，观察图形什么时候能重合。</p>
+        </div>
+        <div class="score" aria-live="polite">检测得分 <strong id="score">0</strong>/<span id="total">8</span></div>
+      </div>
+    </header>
+
+    <main>
+      <section class="workspace" aria-label="互动演示区">
+        <div class="panel toolbar">
+          <div class="segmented" aria-label="选择对称类型">
+            <button type="button" data-mode="reflection" aria-pressed="true">轴对称</button>
+            <button type="button" data-mode="central" aria-pressed="false">中心对称</button>
+            <button type="button" data-mode="rotation" aria-pressed="false">旋转对称</button>
+          </div>
+          <button class="tool-button" type="button" id="playButton" aria-label="播放变换">
+            <span aria-hidden="true">▶</span>
+            播放
+          </button>
+        </div>
+
+        <div class="panel stage-wrap">
+          <svg class="stage" id="stage" viewBox="0 0 760 470" role="img" aria-label="对称变换演示画布">
+            <defs>
+              <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+                <path d="M0,0 L9,4.5 L0,9 Z" fill="#2474e8"></path>
+              </marker>
+              <filter id="softShadow" x="-25%" y="-25%" width="150%" height="150%">
+                <feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#253858" flood-opacity="0.18"></feDropShadow>
+              </filter>
+            </defs>
+            <g id="gridLabels" fill="#98a2b3" font-size="12"></g>
+            <line id="axisLine" x1="380" y1="58" x2="380" y2="412" stroke="#7357d7" stroke-width="3" stroke-dasharray="8 8"></line>
+            <circle id="centerHalo" cx="380" cy="235" r="19" fill="#dcebff" stroke="#2474e8" stroke-width="2"></circle>
+            <circle id="centerHandle" cx="380" cy="235" r="8" fill="#2474e8" role="presentation"></circle>
+            <path id="arc" d="" fill="none" stroke="#2474e8" stroke-width="3" marker-end="url(#arrow)"></path>
+            <text id="angleLabel" x="421" y="111" fill="#174a92" font-size="16" font-weight="700">180°</text>
+            <g id="ghostShape" opacity="0.52" filter="url(#softShadow)"></g>
+            <g id="mainShape" filter="url(#softShadow)"></g>
+            <text id="canvasHint" x="24" y="445" fill="#667085" font-size="15">蓝点是旋转中心；在中心对称中它表示“转 180° 的中心”。</text>
+          </svg>
+          <div class="legend" aria-label="图例">
+            <span class="pill"><span class="dot"></span>原图形</span>
+            <span class="pill"><span class="dot ghost"></span>变换后的位置</span>
+            <span class="pill"><span class="dot axis"></span>对称轴</span>
+          </div>
+        </div>
+
+        <div class="panel controls">
+          <div class="control">
+            <label for="angleRange">旋转角 <span class="readout" id="angleReadout">180°</span></label>
+            <input id="angleRange" type="range" min="30" max="330" step="30" value="180">
+          </div>
+          <div class="control">
+            <label for="axisRange">对称轴位置 <span class="readout" id="axisReadout">中线</span></label>
+            <input id="axisRange" type="range" min="250" max="510" step="10" value="380">
+          </div>
+        </div>
+
+        <div class="panel definition">
+          <div><b>轴对称：</b>沿一条线翻折后能重合。</div>
+          <div><b>中心对称：</b>绕一个点旋转 180° 后能重合，是旋转对称的一种特殊情况。</div>
+          <div><b>旋转对称：</b>绕一个点旋转小于 360° 的某个角度后能重合。</div>
+          <div><b>旋转对称阶数 order：</b>图形转一整圈时，一共能和原图重合几次。</div>
+          <div class="status" id="statusText">当前：沿紫色虚线翻折，观察是否重合。</div>
+        </div>
+      </section>
+
+      <aside class="side" aria-label="学习任务区">
+        <section class="panel shape-card">
+          <h2>选择图形</h2>
+          <div class="shape-picker" id="shapePicker"></div>
+        </section>
+
+        <section class="panel concept">
+          <h2>关键关系</h2>
+          <div class="fact">
+            <strong>中心对称一定是旋转对称。</strong>
+            <p>因为中心对称就是旋转 180° 后重合。</p>
+          </div>
+          <div class="fact">
+            <strong>旋转对称不一定是中心对称。</strong>
+            <p>正三角形旋转 120° 能重合，但旋转 180° 不重合。</p>
+          </div>
+          <div class="fact">
+            <strong>Order 3 表示一圈中重合 3 次。</strong>
+            <p>例如正三角形在 120°、240°、360° 时重合，所以 rotational symmetry of order 3。</p>
+          </div>
+        </section>
+
+        <section class="panel quiz">
+          <h2>过关检测</h2>
+          <p class="question" id="questionText">完成 10 题，答对 8 题及以上算过关。</p>
+          <form class="quiz-list" id="quizForm"></form>
+          <div class="feedback" id="feedback">提交后会显示得分和错题解析。</div>
+          <button class="tool-button" type="button" id="submitQuiz">提交检测</button>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    const shapes = {
+      parallelogram: {
+        name: "平行四边形",
+        color: "#4f8ff7",
+        points: [[-82, -42], [48, -42], [82, 42], [-48, 42]],
+        truths: { reflection: false, central: true, rotation: true },
+        note: "平行四边形绕中心转 180° 能重合，所以有中心对称，也有旋转对称。"
+      },
+      triangle: {
+        name: "正三角形",
+        color: "#f6a23a",
+        points: [[0, -88], [76, 44], [-76, 44]],
+        truths: { reflection: true, central: false, rotation: true },
+        note: "正三角形有轴对称，也能旋转 120° 重合；但 180° 不重合，所以不是中心对称。"
+      },
+      square: {
+        name: "正方形",
+        color: "#1aa37a",
+        points: [[-62, -62], [62, -62], [62, 62], [-62, 62]],
+        truths: { reflection: true, central: true, rotation: true },
+        note: "正方形有多条对称轴，也能旋转 90°、180°、270° 重合。"
+      },
+      lshape: {
+        name: "L 形",
+        color: "#d95f59",
+        points: [[-78, -82], [-22, -82], [-22, 18], [74, 18], [74, 82], [-78, 82]],
+        truths: { reflection: false, central: false, rotation: false },
+        note: "这个 L 形翻折或旋转后通常不能和原图重合。"
+      },
+      hourglass: {
+        name: "沙漏形",
+        color: "#7357d7",
+        points: [[-78, -74], [78, -74], [22, 0], [78, 74], [-78, 74], [-22, 0]],
+        truths: { reflection: true, central: true, rotation: true },
+        note: "沙漏形沿中线可翻折重合，也能绕中心旋转 180° 重合。"
+      },
+      zshape: {
+        name: "Z 形",
+        color: "#0f9fda",
+        points: [[-82, -78], [74, -78], [74, -28], [-8, -28], [82, 78], [-74, 78], [-74, 28], [8, 28]],
+        truths: { reflection: false, central: true, rotation: true },
+        note: "Z 形常见特点是 180° 旋转后重合，但没有轴对称。"
+      }
+    };
+
+    const quizQuestions = [
+      {
+        text: "一个图形绕中心旋转 180° 后重合。它一定有什么对称？",
+        options: ["中心对称，也属于旋转对称", "只有轴对称", "没有旋转对称"],
+        answer: 0,
+        explain: "180° rotational symmetry 就是中心对称，所以它也属于旋转对称。"
+      },
+      {
+        text: "正三角形绕中心旋转 120° 后重合，但 180° 不重合。它是中心对称吗？",
+        options: ["不是", "是", "无法判断"],
+        answer: 0,
+        explain: "中心对称必须是旋转 180° 后重合。正三角形有旋转对称，但不是中心对称。"
+      },
+      {
+        text: "“Rotational symmetry” 最准确的中文是什么？",
+        options: ["旋转对称", "中心对称", "轴对称"],
+        answer: 0,
+        explain: "rotational symmetry 是大概念；central symmetry 或 point symmetry 才是中心对称。"
+      },
+      {
+        text: "如果一个图形有中心对称，那么它是否一定有旋转对称？",
+        options: ["一定有", "一定没有", "只有正方形才有"],
+        answer: 0,
+        explain: "中心对称就是 180° 的旋转对称，所以一定有旋转对称。"
+      },
+      {
+        text: "下面哪个图形有旋转对称，但不一定有中心对称？",
+        options: ["正三角形", "普通 L 形", "任意梯形"],
+        answer: 0,
+        explain: "正三角形旋转 120° 能重合，因此有旋转对称；但旋转 180° 不能重合。"
+      },
+      {
+        text: "一个图形有一条对称轴，能不能直接说明它有中心对称？",
+        options: ["不能", "能", "只要对称轴是竖直的就能"],
+        answer: 0,
+        explain: "轴对称看的是翻折，中心对称看的是绕点旋转 180°，两件事不能直接互推。"
+      },
+      {
+        text: "正方形绕中心旋转 90° 后重合。这个事实说明什么？",
+        options: ["正方形有旋转对称", "正方形没有中心对称", "正方形只有轴对称"],
+        answer: 0,
+        explain: "旋转 90° 能重合，说明它有旋转对称；正方形同时也有 180° 旋转对称。"
+      },
+      {
+        text: "判断一个图形是否中心对称，最关键要检查哪个角度？",
+        options: ["180°", "90°", "360°"],
+        answer: 0,
+        explain: "中心对称专门看绕某点旋转 180° 后是否与原图重合。"
+      },
+      {
+        text: "Read the sentence: “The figure has point symmetry because it matches itself after a half-turn.” What does “a half-turn” mean here?",
+        options: ["A 180° rotation", "A reflection over a line", "Any rotation angle"],
+        answer: 0,
+        explain: "half-turn 表示半圈，也就是 180°。point symmetry / central symmetry 通常就是 180° rotational symmetry。"
+      },
+      {
+        text: "Read the sentence: “The figure has rotational symmetry of order 3.” Which statement must be true?",
+        options: ["It matches itself after rotations such as 120° and 240°", "It must have central symmetry", "It must have exactly one line of symmetry"],
+        answer: 0,
+        explain: "order 3 表示转一圈中有 3 次重合，常见角度是 120° 和 240°；这不一定说明它有中心对称。"
+      }
+    ];
+
+    const stage = document.getElementById("stage");
+    const mainShape = document.getElementById("mainShape");
+    const ghostShape = document.getElementById("ghostShape");
+    const axisLine = document.getElementById("axisLine");
+    const centerHalo = document.getElementById("centerHalo");
+    const centerHandle = document.getElementById("centerHandle");
+    const arc = document.getElementById("arc");
+    const angleLabel = document.getElementById("angleLabel");
+    const angleRange = document.getElementById("angleRange");
+    const axisRange = document.getElementById("axisRange");
+    const angleReadout = document.getElementById("angleReadout");
+    const axisReadout = document.getElementById("axisReadout");
+    const statusText = document.getElementById("statusText");
+    const canvasHint = document.getElementById("canvasHint");
+    const shapePicker = document.getElementById("shapePicker");
+    const modeButtons = [...document.querySelectorAll("[data-mode]")];
+    const playButton = document.getElementById("playButton");
+    const questionText = document.getElementById("questionText");
+    const quizForm = document.getElementById("quizForm");
+    const feedback = document.getElementById("feedback");
+    const submitQuiz = document.getElementById("submitQuiz");
+    const scoreEl = document.getElementById("score");
+    const totalEl = document.getElementById("total");
+
+    let mode = "reflection";
+    let shapeKey = "parallelogram";
+    let center = { x: 380, y: 235 };
+    let draggingCenter = false;
+    let animationId = 0;
+    let spinProgress = 1;
+    let score = 0;
+    let quizIndex = 0;
+    let studentAnswers = [];
+    let quizSubmitted = false;
+    const passScore = 8;
+
+    function pointsToString(points) {
+      return points.map(([x, y]) => `${x},${y}`).join(" ");
+    }
+
+    function polygon(points, fill, stroke = "#15233d") {
+      const el = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+      el.setAttribute("points", pointsToString(points));
+      el.setAttribute("fill", fill);
+      el.setAttribute("stroke", stroke);
+      el.setAttribute("stroke-width", "3");
+      el.setAttribute("stroke-linejoin", "round");
+      return el;
+    }
+
+    function drawShapePreview(key) {
+      const s = shapes[key];
+      return `
+        <svg class="mini-svg" viewBox="-105 -90 210 180" aria-hidden="true">
+          <polygon points="${pointsToString(s.points)}" fill="${s.color}" stroke="#18202f" stroke-width="5" stroke-linejoin="round"></polygon>
+        </svg>
+        <span>${s.name}</span>
+      `;
+    }
+
+    function buildPicker() {
+      Object.keys(shapes).forEach((key) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.dataset.shape = key;
+        button.setAttribute("aria-pressed", key === shapeKey ? "true" : "false");
+        button.innerHTML = drawShapePreview(key);
+        button.addEventListener("click", () => {
+          shapeKey = key;
+          [...shapePicker.children].forEach((child) => {
+            child.setAttribute("aria-pressed", child.dataset.shape === key ? "true" : "false");
+          });
+          render();
+        });
+        shapePicker.appendChild(button);
+      });
+    }
+
+    function reflectTransform(axisX) {
+      return `translate(${axisX} ${center.y}) scale(-1 1) translate(${-center.x} ${-center.y})`;
+    }
+
+    function rotationTransform(angle) {
+      return `rotate(${angle} ${center.x} ${center.y})`;
+    }
+
+    function shapeGroup(transform = "") {
+      const s = shapes[shapeKey];
+      const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      g.setAttribute("transform", `translate(${center.x} ${center.y}) ${transform}`);
+      g.appendChild(polygon(s.points, s.color));
+      const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      label.setAttribute("x", "0");
+      label.setAttribute("y", "6");
+      label.setAttribute("text-anchor", "middle");
+      label.setAttribute("font-size", "22");
+      label.setAttribute("font-weight", "800");
+      label.setAttribute("fill", "rgba(255,255,255,0.9)");
+      label.textContent = shapes[shapeKey].name.slice(0, 1);
+      g.appendChild(label);
+      return g;
+    }
+
+    function transformedCloneTransform() {
+      const angle = Number(angleRange.value) * spinProgress;
+      if (mode === "reflection") {
+        const axisX = Number(axisRange.value);
+        return `translate(${axisX} ${center.y}) scale(-1 1) translate(${-axisX} ${-center.y}) translate(${center.x} ${center.y})`;
+      }
+      if (mode === "central") {
+        return `${rotationTransform(180 * spinProgress)} translate(${center.x} ${center.y})`;
+      }
+      return `${rotationTransform(angle)} translate(${center.x} ${center.y})`;
+    }
+
+    function clear(el) {
+      while (el.firstChild) el.removeChild(el.firstChild);
+    }
+
+    function arcPath(angle) {
+      const radius = 76;
+      const startAngle = -90;
+      const endAngle = startAngle + Math.max(8, Math.abs(angle));
+      const start = polar(center.x, center.y, radius, startAngle);
+      const end = polar(center.x, center.y, radius, endAngle);
+      const largeArc = Math.abs(angle) > 180 ? 1 : 0;
+      return `M ${start.x} ${start.y} A ${radius} ${radius} 0 ${largeArc} 1 ${end.x} ${end.y}`;
+    }
+
+    function polar(cx, cy, r, angle) {
+      const rad = angle * Math.PI / 180;
+      return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+    }
+
+    function modeText() {
+      const s = shapes[shapeKey];
+      const angle = Number(angleRange.value);
+      if (mode === "reflection") {
+        return `当前：沿紫色虚线翻折。${s.truths.reflection ? "这个图形可能找到对称轴。" : "这个图形不一定能通过这条线重合。"} ${s.note}`;
+      }
+      if (mode === "central") {
+        return `当前：绕蓝点旋转 180°。${s.truths.central ? "它能说明中心对称。" : "如果不能重合，就不是中心对称。"} ${s.note}`;
+      }
+      return `当前：绕蓝点旋转 ${angle}°。旋转对称看的是某个小于 360° 的角度能否重合。${s.note}`;
+    }
+
+    function render() {
+      const axisX = Number(axisRange.value);
+      const angle = Number(angleRange.value);
+      clear(mainShape);
+      clear(ghostShape);
+
+      mainShape.appendChild(shapeGroup());
+      const ghost = shapeGroup();
+      ghost.setAttribute("transform", transformedCloneTransform());
+      ghostShape.appendChild(ghost);
+
+      axisLine.setAttribute("x1", axisX);
+      axisLine.setAttribute("x2", axisX);
+      axisLine.style.display = mode === "reflection" ? "block" : "none";
+      centerHalo.setAttribute("cx", center.x);
+      centerHalo.setAttribute("cy", center.y);
+      centerHandle.setAttribute("cx", center.x);
+      centerHandle.setAttribute("cy", center.y);
+
+      const showArc = mode !== "reflection";
+      arc.style.display = showArc ? "block" : "none";
+      angleLabel.style.display = showArc ? "block" : "none";
+      if (showArc) {
+        const visibleAngle = mode === "central" ? 180 : angle;
+        arc.setAttribute("d", arcPath(visibleAngle * spinProgress));
+        angleLabel.setAttribute("x", center.x + 40);
+        angleLabel.setAttribute("y", center.y - 112);
+        angleLabel.textContent = `${visibleAngle}°`;
+      }
+
+      angleRange.disabled = mode !== "rotation";
+      axisRange.disabled = mode !== "reflection";
+      angleReadout.textContent = `${angle}°`;
+      axisReadout.textContent = axisX === 380 ? "中线" : `x=${axisX}`;
+      canvasHint.textContent = mode === "reflection"
+        ? "移动对称轴，观察翻折后的橙色影子是否能盖住原图形。"
+        : "拖动蓝点改变旋转中心，观察旋转后的橙色影子是否能盖住原图形。";
+      statusText.textContent = modeText();
+    }
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      spinProgress = 1;
+      modeButtons.forEach((button) => {
+        button.setAttribute("aria-pressed", button.dataset.mode === mode ? "true" : "false");
+      });
+      render();
+    }
+
+    function play() {
+      cancelAnimationFrame(animationId);
+      const start = performance.now();
+      const duration = 780;
+      function tick(now) {
+        const t = Math.min(1, (now - start) / duration);
+        spinProgress = 1 - Math.pow(1 - t, 3);
+        render();
+        if (t < 1) {
+          animationId = requestAnimationFrame(tick);
+        } else {
+          spinProgress = 1;
+          render();
+        }
+      }
+      spinProgress = 0;
+      render();
+      animationId = requestAnimationFrame(tick);
+    }
+
+    function pointerToSvgPoint(event) {
+      const pt = stage.createSVGPoint();
+      pt.x = event.clientX;
+      pt.y = event.clientY;
+      return pt.matrixTransform(stage.getScreenCTM().inverse());
+    }
+
+    function clamp(value, min, max) {
+      return Math.max(min, Math.min(max, value));
+    }
+
+    stage.addEventListener("pointerdown", (event) => {
+      const point = pointerToSvgPoint(event);
+      const distance = Math.hypot(point.x - center.x, point.y - center.y);
+      if (distance < 34) {
+        draggingCenter = true;
+        stage.setPointerCapture(event.pointerId);
+      }
+    });
+
+    stage.addEventListener("pointermove", (event) => {
+      if (!draggingCenter) return;
+      const point = pointerToSvgPoint(event);
+      center = {
+        x: clamp(point.x, 155, 605),
+        y: clamp(point.y, 120, 350)
+      };
+      render();
+    });
+
+    stage.addEventListener("pointerup", () => {
+      draggingCenter = false;
+    });
+
+    stage.addEventListener("pointercancel", () => {
+      draggingCenter = false;
+    });
+
+    modeButtons.forEach((button) => {
+      button.addEventListener("click", () => setMode(button.dataset.mode));
+    });
+    angleRange.addEventListener("input", render);
+    axisRange.addEventListener("input", render);
+    playButton.addEventListener("click", play);
+
+    function renderQuizQuestion() {
+      clear(quizForm);
+      const q = quizQuestions[quizIndex];
+      const item = document.createElement("section");
+      item.className = "quiz-item";
+
+      const prompt = document.createElement("p");
+      prompt.className = "question";
+      prompt.textContent = `${quizIndex + 1}. ${q.text}`;
+      item.appendChild(prompt);
+
+      const options = document.createElement("div");
+      options.className = "quiz-options";
+      q.options.forEach((option, optionIndex) => {
+        const id = `q${quizIndex}-o${optionIndex}`;
+        const label = document.createElement("label");
+        label.className = "quiz-option";
+        label.setAttribute("for", id);
+
+        const input = document.createElement("input");
+        input.type = "radio";
+        input.name = `q${quizIndex}`;
+        input.id = id;
+        input.value = optionIndex;
+        input.checked = studentAnswers[quizIndex] === optionIndex;
+
+        const span = document.createElement("span");
+        span.textContent = option;
+
+        label.append(input, span);
+        options.appendChild(label);
+      });
+      item.appendChild(options);
+      quizForm.appendChild(item);
+
+      questionText.textContent = `第 ${quizIndex + 1} / ${quizQuestions.length} 题。答对 ${passScore} 题及以上算过关。`;
+      feedback.textContent = quizIndex === quizQuestions.length - 1
+        ? "这是最后一题，选择答案后提交检测。"
+        : "选择答案后进入下一题。";
+      submitQuiz.textContent = quizIndex === quizQuestions.length - 1 ? "提交检测" : "下一题";
+    }
+
+    function resetQuiz() {
+      quizIndex = 0;
+      studentAnswers = Array(quizQuestions.length).fill(null);
+      quizSubmitted = false;
+      score = 0;
+      scoreEl.textContent = score;
+      totalEl.textContent = quizQuestions.length;
+      renderQuizQuestion();
+    }
+
+    function saveCurrentAnswer() {
+      const selected = quizForm.querySelector(`input[name="q${quizIndex}"]:checked`);
+      if (!selected) {
+        feedback.textContent = "请先选择一个答案。";
+        return false;
+      }
+      studentAnswers[quizIndex] = Number(selected.value);
+      return true;
+    }
+
+    function showResults() {
+      clear(quizForm);
+      score = 0;
+      quizSubmitted = true;
+
+      quizQuestions.forEach((q, qIndex) => {
+        const selected = studentAnswers[qIndex];
+        const isCorrect = selected === q.answer;
+        if (isCorrect) score += 1;
+
+        const item = document.createElement("section");
+        item.className = `quiz-item ${isCorrect ? "correct" : "wrong"}`;
+
+        const prompt = document.createElement("p");
+        prompt.className = "question";
+        prompt.textContent = `${qIndex + 1}. ${q.text}`;
+        item.appendChild(prompt);
+
+        const options = document.createElement("div");
+        options.className = "quiz-options";
+        q.options.forEach((option, optionIndex) => {
+          const label = document.createElement("div");
+          label.className = "quiz-option";
+          label.classList.toggle("correct", optionIndex === q.answer);
+          label.classList.toggle("wrong", optionIndex === selected && !isCorrect);
+          label.textContent = optionIndex === selected ? `已选：${option}` : option;
+          options.appendChild(label);
+        });
+        item.appendChild(options);
+
+        const explain = document.createElement("div");
+        explain.className = "quiz-explain";
+        explain.textContent = q.explain;
+        item.appendChild(explain);
+
+        quizForm.appendChild(item);
+      });
+
+      scoreEl.textContent = score;
+      questionText.textContent = "检测完成";
+      feedback.textContent = score >= passScore
+        ? `过关：${score}/${quizQuestions.length}。学生已经能区分中心对称和旋转对称。`
+        : `还需巩固：${score}/${quizQuestions.length}。重点复习“中心对称是 180° 旋转对称”。`;
+      submitQuiz.textContent = "重新检测";
+    }
+
+    function gradeQuiz() {
+      if (!saveCurrentAnswer()) return;
+      if (quizIndex < quizQuestions.length - 1) {
+        quizIndex += 1;
+        renderQuizQuestion();
+        return;
+      }
+      showResults();
+    }
+
+    submitQuiz.addEventListener("click", () => {
+      if (quizSubmitted) {
+        resetQuiz();
+        return;
+      }
+      gradeQuiz();
+    });
+
+    buildPicker();
+    resetQuiz();
+    render();
+</script>
+</body>
+</html>
